@@ -1,0 +1,807 @@
+{% extends "base.html" %}
+
+{% block title %}数据分析 - 网站分析工具{% endblock %}
+
+{% block extra_head %}
+<style>
+.analytics-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+.website-selector {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: white;
+}
+.website-selector:focus {
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.4);
+    color: white;
+    box-shadow: 0 0 0 0.2rem rgba(255,255,255,0.25);
+}
+.website-selector option {
+    background: #495057;
+    color: white;
+}
+.stats-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 25px;
+    margin-bottom: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+.metric-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.metric-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+.metric-change {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+.metric-change.positive {
+    color: #198754;
+}
+.metric-change.negative {
+    color: #dc3545;
+}
+.metric-change.neutral {
+    color: #6c757d;
+}
+.chart-container {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 25px;
+    margin-bottom: 25px;
+}
+.chart-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #dee2e6;
+}
+.time-filter {
+    display: flex;
+    gap: 10px;
+}
+.time-filter .btn {
+    border-radius: 20px;
+    padding: 5px 15px;
+    font-size: 0.85rem;
+}
+.realtime-indicator {
+    display: inline-flex;
+    align-items: center;
+    background: #d4edda;
+    color: #155724;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+.realtime-dot {
+    width: 8px;
+    height: 8px;
+    background: #28a745;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+.no-data {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+.no-data i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+}
+.loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+.table-responsive {
+    border-radius: 10px;
+    overflow: hidden;
+}
+.table th {
+    background: #f8f9fa;
+    border: none;
+    font-weight: 600;
+    color: #495057;
+}
+.table td {
+    border-color: #f1f3f4;
+    vertical-align: middle;
+}
+.progress-bar-custom {
+    height: 6px;
+    border-radius: 3px;
+    background: #e9ecef;
+    overflow: hidden;
+}
+.progress-bar-custom .progress {
+    height: 100%;
+    background: linear-gradient(90deg, #0d6efd, #6610f2);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- 分析头部 -->
+<div class="analytics-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="mb-2">
+                <i class="bi bi-bar-chart"></i> 数据分析中心
+            </h2>
+            <p class="mb-0 opacity-75">深入了解您的网站流量和用户行为</p>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select website-selector" id="websiteSelector" onchange="changeWebsite()">
+                <option value="">选择网站...</option>
+                {% for website in websites %}
+                <option value="{{ website.id }}" {{ 'selected' if website.id == selected_website_id else '' }}>
+                    {{ website.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- 网站未选择提示 -->
+<div id="noWebsiteSelected" class="stats-card text-center" {{ 'style="display: none;"' if selected_website_id else '' }}>
+    <div class="no-data">
+        <i class="bi bi-graph-up"></i>
+        <h4>选择网站开始分析</h4>
+        <p class="text-muted mb-4">请从上方下拉菜单中选择一个网站来查看详细的分析数据</p>
+        {% if not websites %}
+        <a href="{{ url_for('websites.add') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 添加第一个网站
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 分析内容 -->
+<div id="analyticsContent" {{ 'style="display: none;"' if not selected_website_id else '' }}>
+    <!-- 实时状态 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="realtime-indicator">
+                <span class="realtime-dot"></span>
+                实时数据
+            </span>
+        </div>
+        <div class="time-filter">
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="setTimeRange('today')" id="btn-today">今天</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="setTimeRange('7d')" id="btn-7d">7天</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setTimeRange('30d')" id="btn-30d">30天</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="setTimeRange('90d')" id="btn-90d">90天</button>
+        </div>
+    </div>
+    
+    <!-- 核心指标 -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-value text-primary" id="totalViews">-</div>
+                <div class="metric-label">总浏览量</div>
+                <div class="metric-change" id="viewsChange">-</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-value text-success" id="uniqueVisitors">-</div>
+                <div class="metric-label">独立访客</div>
+                <div class="metric-change" id="visitorsChange">-</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-value text-warning" id="bounceRate">-</div>
+                <div class="metric-label">跳出率</div>
+                <div class="metric-change" id="bounceChange">-</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-value text-info" id="avgDuration">-</div>
+                <div class="metric-label">平均时长</div>
+                <div class="metric-change" id="durationChange">-</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图表区域 -->
+    <div class="row">
+        <!-- 访问量趋势 -->
+        <div class="col-lg-8 mb-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up"></i> 访问量趋势
+                    </h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="chartType" id="chartViews" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="chartViews">浏览量</label>
+                        
+                        <input type="radio" class="btn-check" name="chartType" id="chartVisitors" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="chartVisitors">访客</label>
+                    </div>
+                </div>
+                <div class="chart-loading" id="chartLoading">
+                    <div class="loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <div class="mt-2">加载图表数据...</div>
+                    </div>
+                </div>
+                <canvas id="trafficChart" style="display: none;"></canvas>
+            </div>
+        </div>
+        
+        <!-- 设备类型分布 -->
+        <div class="col-lg-4 mb-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart"></i> 设备类型
+                    </h5>
+                </div>
+                <div class="chart-loading" id="deviceLoading">
+                    <div class="loading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <div class="mt-2">加载设备数据...</div>
+                    </div>
+                </div>
+                <canvas id="deviceChart" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- 热门页面 -->
+        <div class="col-lg-6 mb-4">
+            <div class="stats-card">
+                <h5 class="mb-4">
+                    <i class="bi bi-file-text"></i> 热门页面
+                </h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>页面</th>
+                                <th>浏览量</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody id="popularPagesTable">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 流量来源 -->
+        <div class="col-lg-6 mb-4">
+            <div class="stats-card">
+                <h5 class="mb-4">
+                    <i class="bi bi-arrow-down-circle"></i> 流量来源
+                </h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>来源</th>
+                                <th>访客</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trafficSourcesTable">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 地理位置分布 -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="stats-card">
+                <h5 class="mb-4">
+                    <i class="bi bi-geo-alt"></i> 地理位置分布
+                </h5>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div id="worldMap" style="height: 400px; background: #f8f9fa; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                            <div class="text-center">
+                                <i class="bi bi-map" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                                <div>地图功能开发中...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <h6 class="mb-3">热门国家/地区</h6>
+                        <div id="countryList">
+                            <div class="text-center text-muted">加载中...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentWebsiteId = {{ selected_website_id or 'null' }};
+let currentTimeRange = '30d';
+let trafficChart = null;
+let deviceChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (currentWebsiteId) {
+        loadAnalyticsData();
+        // 每30秒刷新一次实时数据
+        setInterval(loadRealtimeData, 30000);
+    }
+    
+    // 图表类型切换
+    document.querySelectorAll('input[name="chartType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (currentWebsiteId) {
+                loadTrafficChart();
+            }
+        });
+    });
+});
+
+function changeWebsite() {
+    const selector = document.getElementById('websiteSelector');
+    const websiteId = selector.value;
+    
+    if (websiteId) {
+        window.location.href = `/analytics?website_id=${websiteId}`;
+    } else {
+        document.getElementById('noWebsiteSelected').style.display = 'block';
+        document.getElementById('analyticsContent').style.display = 'none';
+    }
+}
+
+function setTimeRange(range) {
+    currentTimeRange = range;
+    
+    // 更新按钮状态
+    document.querySelectorAll('.time-filter .btn').forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline-primary');
+    });
+    document.getElementById(`btn-${range}`).classList.remove('btn-outline-primary');
+    document.getElementById(`btn-${range}`).classList.add('btn-primary');
+    
+    if (currentWebsiteId) {
+        loadAnalyticsData();
+    }
+}
+
+function loadAnalyticsData() {
+    loadMetrics();
+    loadTrafficChart();
+    loadDeviceChart();
+    loadPopularPages();
+    loadTrafficSources();
+    loadCountryData();
+}
+
+function loadMetrics() {
+    fetch(`/analytics/api/metrics?website_id=${currentWebsiteId}&range=${currentTimeRange}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateMetrics(data.data);
+            }
+        })
+        .catch(error => {
+            console.error('加载指标数据失败:', error);
+        });
+}
+
+function updateMetrics(data) {
+    document.getElementById('totalViews').textContent = formatNumber(data.total_views || 0);
+    document.getElementById('uniqueVisitors').textContent = formatNumber(data.unique_visitors || 0);
+    document.getElementById('bounceRate').textContent = (data.bounce_rate || 0).toFixed(1) + '%';
+    document.getElementById('avgDuration').textContent = formatDuration(data.avg_duration || 0);
+    
+    // 更新变化指标
+    updateChange('viewsChange', data.views_change);
+    updateChange('visitorsChange', data.visitors_change);
+    updateChange('bounceChange', data.bounce_change);
+    updateChange('durationChange', data.duration_change);
+}
+
+function updateChange(elementId, change) {
+    const element = document.getElementById(elementId);
+    if (change === undefined || change === null) {
+        element.textContent = '-';
+        element.className = 'metric-change neutral';
+        return;
+    }
+    
+    const icon = change > 0 ? '↗' : change < 0 ? '↘' : '→';
+    const className = change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral';
+    
+    element.textContent = `${icon} ${Math.abs(change).toFixed(1)}%`;
+    element.className = `metric-change ${className}`;
+}
+
+function loadTrafficChart() {
+    const chartType = document.querySelector('input[name="chartType"]:checked').id === 'chartViews' ? 'views' : 'visitors';
+    
+    document.getElementById('chartLoading').style.display = 'block';
+    document.getElementById('trafficChart').style.display = 'none';
+    
+    fetch(`/analytics/api/chart-data?website_id=${currentWebsiteId}&range=${currentTimeRange}&type=${chartType}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderTrafficChart(data.data, chartType);
+            }
+        })
+        .catch(error => {
+            console.error('加载图表数据失败:', error);
+        })
+        .finally(() => {
+            document.getElementById('chartLoading').style.display = 'none';
+            document.getElementById('trafficChart').style.display = 'block';
+        });
+}
+
+function renderTrafficChart(data, type) {
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    
+    if (trafficChart) {
+        trafficChart.destroy();
+    }
+    
+    const label = type === 'views' ? '浏览量' : '访客数';
+    const color = type === 'views' ? '#0d6efd' : '#198754';
+    
+    trafficChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels || [],
+            datasets: [{
+                label: label,
+                data: data.values || [],
+                borderColor: color,
+                backgroundColor: color + '20',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f1f3f4'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: '#f1f3f4'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function loadDeviceChart() {
+    document.getElementById('deviceLoading').style.display = 'block';
+    document.getElementById('deviceChart').style.display = 'none';
+    
+    fetch(`/analytics/api/device-data?website_id=${currentWebsiteId}&range=${currentTimeRange}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderDeviceChart(data.data);
+            }
+        })
+        .catch(error => {
+            console.error('加载设备数据失败:', error);
+        })
+        .finally(() => {
+            document.getElementById('deviceLoading').style.display = 'none';
+            document.getElementById('deviceChart').style.display = 'block';
+        });
+}
+
+function renderDeviceChart(data) {
+    const ctx = document.getElementById('deviceChart').getContext('2d');
+    
+    if (deviceChart) {
+        deviceChart.destroy();
+    }
+    
+    deviceChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels || ['桌面', '移动', '平板'],
+            datasets: [{
+                data: data.values || [0, 0, 0],
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function loadPopularPages() {
+    fetch(`/analytics/api/popular-pages?website_id=${currentWebsiteId}&range=${currentTimeRange}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderPopularPages(data.data);
+            }
+        })
+        .catch(error => {
+            console.error('加载热门页面失败:', error);
+        });
+}
+
+function renderPopularPages(data) {
+    const tbody = document.getElementById('popularPagesTable');
+    
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">暂无数据</td></tr>';
+        return;
+    }
+    
+    const totalViews = data.reduce((sum, item) => sum + item.views, 0);
+    
+    tbody.innerHTML = data.map(item => {
+        const percentage = totalViews > 0 ? (item.views / totalViews * 100).toFixed(1) : 0;
+        return `
+            <tr>
+                <td>
+                    <div class="text-truncate" style="max-width: 200px;" title="${item.page}">
+                        ${item.page}
+                    </div>
+                </td>
+                <td>${formatNumber(item.views)}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">${percentage}%</span>
+                        <div class="progress-bar-custom flex-grow-1">
+                            <div class="progress" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function loadTrafficSources() {
+    fetch(`/analytics/api/traffic-sources?website_id=${currentWebsiteId}&range=${currentTimeRange}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderTrafficSources(data.data);
+            }
+        })
+        .catch(error => {
+            console.error('加载流量来源失败:', error);
+        });
+}
+
+function renderTrafficSources(data) {
+    const tbody = document.getElementById('trafficSourcesTable');
+    
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">暂无数据</td></tr>';
+        return;
+    }
+    
+    const totalVisitors = data.reduce((sum, item) => sum + item.visitors, 0);
+    
+    tbody.innerHTML = data.map(item => {
+        const percentage = totalVisitors > 0 ? (item.visitors / totalVisitors * 100).toFixed(1) : 0;
+        return `
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-${getSourceIcon(item.source)} me-2"></i>
+                        ${item.source}
+                    </div>
+                </td>
+                <td>${formatNumber(item.visitors)}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">${percentage}%</span>
+                        <div class="progress-bar-custom flex-grow-1">
+                            <div class="progress" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function loadCountryData() {
+    fetch(`/analytics/api/country-data?website_id=${currentWebsiteId}&range=${currentTimeRange}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderCountryList(data.data);
+            }
+        })
+        .catch(error => {
+            console.error('加载国家数据失败:', error);
+        });
+}
+
+function renderCountryList(data) {
+    const container = document.getElementById('countryList');
+    
+    if (!data || data.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted">暂无数据</div>';
+        return;
+    }
+    
+    const totalVisitors = data.reduce((sum, item) => sum + item.visitors, 0);
+    
+    container.innerHTML = data.map(item => {
+        const percentage = totalVisitors > 0 ? (item.visitors / totalVisitors * 100).toFixed(1) : 0;
+        return `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center">
+                    <span class="me-2">${getCountryFlag(item.country)}</span>
+                    <span>${item.country}</span>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold">${formatNumber(item.visitors)}</div>
+                    <div class="small text-muted">${percentage}%</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function loadRealtimeData() {
+    if (!currentWebsiteId) return;
+    
+    fetch(`/analytics/api/realtime?website_id=${currentWebsiteId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // 更新实时指标（如果需要）
+                // 这里可以添加实时数据更新逻辑
+            }
+        })
+        .catch(error => {
+            console.error('加载实时数据失败:', error);
+        });
+}
+
+// 工具函数
+function formatNumber(num) {
+    if (num >= 1000000) {
+        return (num / 1000000).toFixed(1) + 'M';
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
+}
+
+function formatDuration(seconds) {
+    if (seconds < 60) {
+        return seconds + 's';
+    } else if (seconds < 3600) {
+        return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's';
+    } else {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        return hours + 'h ' + minutes + 'm';
+    }
+}
+
+function getSourceIcon(source) {
+    const icons = {
+        'Direct': 'arrow-down-circle',
+        'Google': 'google',
+        'Baidu': 'search',
+        'Social': 'share',
+        'Email': 'envelope',
+        'Referral': 'link-45deg'
+    };
+    return icons[source] || 'globe';
+}
+
+function getCountryFlag(country) {
+    const flags = {
+        '中国': '🇨🇳',
+        '美国': '🇺🇸',
+        '日本': '🇯🇵',
+        '英国': '🇬🇧',
+        '德国': '🇩🇪',
+        '法国': '🇫🇷'
+    };
+    return flags[country] || '🌍';
+}
+</script>
+{% endblock %}

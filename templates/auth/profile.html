@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 网站分析工具{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <!-- 侧边栏导航 -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-person-gear"></i> 账户设置
+                </h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="#profile" class="list-group-item list-group-item-action active" data-tab="profile">
+                    <i class="bi bi-person"></i> 基本信息
+                </a>
+                <a href="#security" class="list-group-item list-group-item-action" data-tab="security">
+                    <i class="bi bi-shield-lock"></i> 安全设置
+                </a>
+                <a href="#preferences" class="list-group-item list-group-item-action" data-tab="preferences">
+                    <i class="bi bi-gear"></i> 偏好设置
+                </a>
+                <a href="#notifications" class="list-group-item list-group-item-action" data-tab="notifications">
+                    <i class="bi bi-bell"></i> 通知设置
+                </a>
+            </div>
+        </div>
+        
+        <!-- 账户统计 -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-graph-up"></i> 账户统计
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ current_user.websites.count() }}</h4>
+                        <small class="text-muted">网站数量</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ current_user.role|title }}</h4>
+                        <small class="text-muted">账户类型</small>
+                    </div>
+                </div>
+                <hr>
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-calendar"></i> 
+                    注册时间：{{ current_user.created_at.strftime('%Y年%m月%d日') }}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <!-- 基本信息标签页 -->
+        <div class="tab-content" id="profile">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person"></i> 基本信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="profileForm">
+                        {{ csrf_token() }}
+                        <input type="hidden" name="form_type" value="profile">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">姓名</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ current_user.name }}" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">邮箱地址</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ current_user.email }}" required>
+                                <div class="invalid-feedback"></div>
+                                <div class="form-text">
+                                    <small class="text-muted">更改邮箱需要验证新邮箱</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">账户类型</label>
+                                <input type="text" class="form-control" value="{{ current_user.role|title }}" readonly>
+                                <div class="form-text">
+                                    <small class="text-muted">如需升级账户，请联系客服</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="created_at" class="form-label">注册时间</label>
+                                <input type="text" class="form-control" 
+                                       value="{{ current_user.created_at.strftime('%Y年%m月%d日 %H:%M') }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 保存更改
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="location.reload()">
+                                <i class="bi bi-arrow-clockwise"></i> 重置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 安全设置标签页 -->
+        <div class="tab-content d-none" id="security">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shield-lock"></i> 安全设置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="passwordForm">
+                        {{ csrf_token() }}
+                        <input type="hidden" name="form_type" value="password">
+                        
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">当前密码</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('current_password')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">新密码</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="new_password" name="new_password" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('new_password')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback"></div>
+                            <div class="form-text">
+                                <small class="text-muted">至少8个字符，包含字母和数字</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm_new_password" class="form-label">确认新密码</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_new_password" name="confirm_new_password" required>
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirm_new_password')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        
+                        <!-- 密码强度指示器 -->
+                        <div class="mb-3">
+                            <div class="password-strength">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" id="passwordStrength" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted" id="passwordStrengthText">密码强度</small>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-shield-check"></i> 更新密码
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 偏好设置标签页 -->
+        <div class="tab-content d-none" id="preferences">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear"></i> 偏好设置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="preferencesForm">
+                        {{ csrf_token() }}
+                        <input type="hidden" name="form_type" value="preferences">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">时区设置</label>
+                            <select class="form-select" name="timezone">
+                                <option value="Asia/Shanghai" selected>中国标准时间 (UTC+8)</option>
+                                <option value="UTC">协调世界时 (UTC)</option>
+                                <option value="America/New_York">美国东部时间 (UTC-5)</option>
+                                <option value="Europe/London">英国时间 (UTC+0)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">语言设置</label>
+                            <select class="form-select" name="language">
+                                <option value="zh-CN" selected>简体中文</option>
+                                <option value="en-US">English</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">数据刷新频率</label>
+                            <select class="form-select" name="refresh_interval">
+                                <option value="30">30秒</option>
+                                <option value="60" selected>1分钟</option>
+                                <option value="300">5分钟</option>
+                                <option value="600">10分钟</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="dark_mode" name="dark_mode">
+                                <label class="form-check-label" for="dark_mode">
+                                    启用深色模式
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="auto_refresh" name="auto_refresh" checked>
+                                <label class="form-check-label" for="auto_refresh">
+                                    自动刷新数据
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 保存偏好
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 通知设置标签页 -->
+        <div class="tab-content d-none" id="notifications">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bell"></i> 通知设置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="notificationsForm">
+                        {{ csrf_token() }}
+                        <input type="hidden" name="form_type" value="notifications">
+                        
+                        <h6 class="mb-3">邮件通知</h6>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_reports" name="email_reports" checked>
+                                <label class="form-check-label" for="email_reports">
+                                    <strong>周报邮件</strong><br>
+                                    <small class="text-muted">每周发送网站分析报告</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_alerts" name="email_alerts" checked>
+                                <label class="form-check-label" for="email_alerts">
+                                    <strong>异常警报</strong><br>
+                                    <small class="text-muted">流量异常或系统问题时发送邮件</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_updates" name="email_updates">
+                                <label class="form-check-label" for="email_updates">
+                                    <strong>产品更新</strong><br>
+                                    <small class="text-muted">新功能和产品更新通知</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h6 class="mb-3">浏览器通知</h6>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="browser_notifications" name="browser_notifications">
+                                <label class="form-check-label" for="browser_notifications">
+                                    <strong>实时通知</strong><br>
+                                    <small class="text-muted">在浏览器中显示实时通知</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 保存设置
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 标签页切换
+    const tabLinks = document.querySelectorAll('[data-tab]');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // 移除所有活动状态
+            tabLinks.forEach(l => l.classList.remove('active'));
+            tabContents.forEach(c => c.classList.add('d-none'));
+            
+            // 激活当前标签
+            this.classList.add('active');
+            const targetTab = document.getElementById(this.dataset.tab);
+            if (targetTab) {
+                targetTab.classList.remove('d-none');
+            }
+        });
+    });
+    
+    // 密码强度检测
+    const newPasswordInput = document.getElementById('new_password');
+    if (newPasswordInput) {
+        newPasswordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = calculatePasswordStrength(password);
+            updatePasswordStrengthIndicator(strength);
+        });
+    }
+    
+    // 表单验证
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formType = this.querySelector('[name="form_type"]')?.value;
+            
+            if (formType === 'password') {
+                if (validatePasswordForm()) {
+                    this.submit();
+                }
+            } else {
+                this.submit();
+            }
+        });
+    });
+    
+    function validatePasswordForm() {
+        const currentPassword = document.getElementById('current_password');
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_new_password');
+        
+        let isValid = true;
+        
+        // 重置验证状态
+        [currentPassword, newPassword, confirmPassword].forEach(input => {
+            input.classList.remove('is-invalid');
+            const feedback = input.closest('.mb-3').querySelector('.invalid-feedback');
+            if (feedback) feedback.textContent = '';
+        });
+        
+        // 当前密码验证
+        if (!currentPassword.value) {
+            showError(currentPassword, '请输入当前密码');
+            isValid = false;
+        }
+        
+        // 新密码验证
+        if (!newPassword.value) {
+            showError(newPassword, '请输入新密码');
+            isValid = false;
+        } else if (newPassword.value.length < 8) {
+            showError(newPassword, '密码至少需要8个字符');
+            isValid = false;
+        } else if (!/(?=.*[a-zA-Z])(?=.*[0-9])/.test(newPassword.value)) {
+            showError(newPassword, '密码必须包含字母和数字');
+            isValid = false;
+        }
+        
+        // 确认密码验证
+        if (!confirmPassword.value) {
+            showError(confirmPassword, '请确认新密码');
+            isValid = false;
+        } else if (newPassword.value !== confirmPassword.value) {
+            showError(confirmPassword, '两次输入的密码不一致');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    function showError(input, message) {
+        input.classList.add('is-invalid');
+        const feedback = input.closest('.mb-3').querySelector('.invalid-feedback');
+        if (feedback) {
+            feedback.textContent = message;
+        }
+    }
+    
+    function calculatePasswordStrength(password) {
+        let score = 0;
+        
+        if (password.length >= 8) score += 25;
+        if (password.length >= 12) score += 25;
+        if (/[a-z]/.test(password)) score += 10;
+        if (/[A-Z]/.test(password)) score += 10;
+        if (/[0-9]/.test(password)) score += 10;
+        if (/[^A-Za-z0-9]/.test(password)) score += 20;
+        
+        return Math.min(score, 100);
+    }
+    
+    function updatePasswordStrengthIndicator(strength) {
+        const progressBar = document.getElementById('passwordStrength');
+        const strengthText = document.getElementById('passwordStrengthText');
+        
+        if (!progressBar || !strengthText) return;
+        
+        progressBar.style.width = strength + '%';
+        
+        if (strength < 30) {
+            progressBar.className = 'progress-bar bg-danger';
+            strengthText.textContent = '密码强度：弱';
+        } else if (strength < 60) {
+            progressBar.className = 'progress-bar bg-warning';
+            strengthText.textContent = '密码强度：中等';
+        } else if (strength < 80) {
+            progressBar.className = 'progress-bar bg-info';
+            strengthText.textContent = '密码强度：良好';
+        } else {
+            progressBar.className = 'progress-bar bg-success';
+            strengthText.textContent = '密码强度：很强';
+        }
+    }
+});
+
+// 密码显示/隐藏切换
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.nextElementSibling;
+    const icon = button.querySelector('i');
+    
+    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+    input.setAttribute('type', type);
+    
+    icon.className = type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+</script>
+{% endblock %}

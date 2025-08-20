@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}网站分析工具 - 专业的流量分析平台{% endblock %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<!-- 英雄区域 -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">专业的网站分析工具</h1>
+                <p class="lead mb-4">深入了解您的网站访客行为，优化用户体验，提升转化率。实时数据分析，助您做出明智的商业决策。</p>
+                <div class="d-flex gap-3">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+                            <i class="bi bi-rocket"></i> 免费开始
+                        </a>
+                        <a href="{{ url_for('main.features') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-play-circle"></i> 了解更多
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard.index') }}" class="btn btn-light btn-lg">
+                            <i class="bi bi-speedometer2"></i> 进入仪表板
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="bi bi-graph-up display-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 功能特色 -->
+<section class="features-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold">为什么选择我们？</h2>
+                <p class="lead text-muted">强大的功能，简单的操作，专业的分析</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-lightning-charge text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">实时数据分析</h5>
+                        <p class="card-text text-muted">实时监控网站访问情况，即时了解用户行为变化，快速响应市场动态。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-graph-up-arrow text-success" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">深度数据洞察</h5>
+                        <p class="card-text text-muted">多维度数据分析，从访客来源到页面热度，全方位了解网站表现。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-shield-check text-info" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">数据安全保障</h5>
+                        <p class="card-text text-muted">企业级数据安全保护，确保您的数据隐私和安全，符合GDPR等法规要求。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mt-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-palette text-warning" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">可视化报告</h5>
+                        <p class="card-text text-muted">精美的图表和报告，让数据一目了然，支持多种格式导出和分享。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-people text-danger" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">多用户协作</h5>
+                        <p class="card-text text-muted">支持团队协作，不同权限级别，让团队成员各司其职，高效协作。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-gear text-secondary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">简单易用</h5>
+                        <p class="card-text text-muted">一键安装跟踪代码，直观的操作界面，无需技术背景也能轻松上手。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 数据统计 -->
+<section class="stats-section bg-light py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-primary">10K+</h3>
+                    <p class="text-muted">活跃用户</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-success">50M+</h3>
+                    <p class="text-muted">页面浏览量</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-info">99.9%</h3>
+                    <p class="text-muted">服务可用性</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-warning">24/7</h3>
+                    <p class="text-muted">技术支持</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 行动号召 -->
+<section class="cta-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-4">准备开始了吗？</h2>
+                <p class="lead mb-4">立即注册，开始分析您的网站数据，提升业务表现</p>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-3">
+                        <i class="bi bi-rocket"></i> 免费注册
+                    </a>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-envelope"></i> 联系我们
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('websites.add') }}" class="btn btn-light btn-lg">
+                        <i class="bi bi-plus-circle"></i> 添加网站
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// 添加一些动画效果
+document.addEventListener('DOMContentLoaded', function() {
+    // 统计数字动画
+    const stats = document.querySelectorAll('.stat-item h3');
+    
+    const animateStats = () => {
+        stats.forEach(stat => {
+            const target = parseInt(stat.textContent.replace(/[^0-9]/g, ''));
+            const suffix = stat.textContent.replace(/[0-9]/g, '');
+            let current = 0;
+            const increment = target / 100;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                stat.textContent = Math.floor(current) + suffix;
+            }, 20);
+        });
+    };
+    
+    // 当统计区域进入视口时开始动画
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStats();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    const statsSection = document.querySelector('.stats-section');
+    if (statsSection) {
+        observer.observe(statsSection);
+    }
+});
+</script>
+{% endblock %}

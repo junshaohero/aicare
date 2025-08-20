@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Web Analytics{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Dashboard</h1>
+            <p class="text-muted mb-0">Overview of your website analytics</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-primary" id="export-data-btn">
+                <i class="fas fa-download"></i> Export Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages-container"></div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="website-selector" class="form-label">Website</label>
+                    <select class="form-select" id="website-selector">
+                        <option value="">All Websites</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="date-range-selector" class="form-label">Date Range</label>
+                    <select class="form-select" id="date-range-selector">
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="last_7_days" selected>Last 7 Days</option>
+                        <option value="last_30_days">Last 30 Days</option>
+                        <option value="last_90_days">Last 90 Days</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Auto Refresh</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="auto-refresh-toggle" checked>
+                        <label class="form-check-label" for="auto-refresh-toggle">
+                            Auto refresh every 30s
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Custom Date Range (Hidden by default) -->
+            <div class="row g-3 mt-2" id="custom-date-range" style="display: none;">
+                <div class="col-md-6">
+                    <label for="start-date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start-date">
+                </div>
+                <div class="col-md-6">
+                    <label for="end-date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end-date">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-value mb-0" id="total-pageviews">-</h3>
+                            <p class="stat-label mb-0">Page Views</p>
+                            <small class="stat-change" id="pageviews-change"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-value mb-0" id="unique-visitors">-</h3>
+                            <p class="stat-label mb-0">Unique Visitors</p>
+                            <small class="stat-change" id="visitors-change"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-value mb-0" id="avg-session-duration">-</h3>
+                            <p class="stat-label mb-0">Avg. Session</p>
+                            <small class="stat-change" id="session-change"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="stat-value mb-0" id="bounce-rate">-</h3>
+                            <p class="stat-label mb-0">Bounce Rate</p>
+                            <small class="stat-change" id="bounce-change"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Traffic Trend Chart -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Traffic Trend
+                    </h5>
+                    <div class="chart-loading" id="traffic-chart-loading" style="display: none;">
+                        <div class="spinner-border spinner-border-sm" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="traffic-trend-chart" height="300"></canvas>
+                    <div class="chart-empty" id="traffic-chart-empty" style="display: none;">
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No traffic data available for the selected period</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Traffic Sources Chart -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Traffic Sources
+                    </h5>
+                    <div class="chart-loading" id="sources-chart-loading" style="display: none;">
+                        <div class="spinner-border spinner-border-sm" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="traffic-sources-chart" height="300"></canvas>
+                    <div class="chart-empty" id="sources-chart-empty" style="display: none;">
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No source data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables Row -->
+    <div class="row">
+        <!-- Top Pages -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-alt me-2"></i>
+                        Top Pages
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Loading State -->
+                    <div class="loading-placeholder" id="pages-loading" style="display: none;">
+                        <div class="text-center py-4">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mt-2 mb-0">Loading top pages...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Pages Table -->
+                    <div class="table-responsive" id="pages-table-container">
+                        <table class="table table-hover mb-0" id="pages-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Page</th>
+                                    <th>Views</th>
+                                    <th>Unique</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div class="empty-state" id="pages-empty" style="display: none;">
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No page data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Browser Stats -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-globe me-2"></i>
+                        Browser Stats
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Loading State -->
+                    <div class="loading-placeholder" id="browsers-loading" style="display: none;">
+                        <div class="text-center py-4">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="text-muted mt-2 mb-0">Loading browser stats...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Browsers Table -->
+                    <div class="table-responsive" id="browsers-table-container">
+                        <table class="table table-hover mb-0" id="browsers-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Browser</th>
+                                    <th>Visitors</th>
+                                    <th>Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div class="empty-state" id="browsers-empty" style="display: none;">
+                        <div class="text-center py-4">
+                            <i class="fas fa-globe fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No browser data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Data -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-broadcast-tower me-2"></i>
+                        Real-time Activity
+                        <span class="badge bg-success ms-2" id="realtime-indicator">
+                            <i class="fas fa-circle"></i> Live
+                        </span>
+                    </h5>
+                    <small class="text-muted" id="realtime-last-update">Last updated: Never</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-primary mb-1" id="realtime-visitors">0</h4>
+                                <small class="text-muted">Active Visitors</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-success mb-1" id="realtime-pageviews">0</h4>
+                                <small class="text-muted">Views (Last 30 min)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-info mb-1" id="realtime-top-page">-</h4>
+                                <small class="text-muted">Top Page</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-warning mb-1" id="realtime-top-referrer">-</h4>
+                                <small class="text-muted">Top Referrer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Refresh Indicator -->
+<div class="refresh-indicator" id="refresh-indicator" style="display: none;">
+    <div class="spinner-border spinner-border-sm me-2" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    Refreshing data...
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

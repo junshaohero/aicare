@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Web Analytics</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/auth.css') }}" rel="stylesheet">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Logo and Title -->
+            <div class="auth-header text-center mb-4">
+                <div class="auth-logo mb-3">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h1 class="auth-title">Web Analytics</h1>
+                <p class="auth-subtitle text-muted">Sign in to your account</p>
+            </div>
+
+            <!-- Messages -->
+            <div id="messages-container"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="Enter your email" required autocomplete="email">
+                    </div>
+                    <div class="field-error" id="email-error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Enter your password" required autocomplete="current-password">
+                        <button type="button" class="btn btn-outline-secondary password-toggle" 
+                                data-target="password" title="Show/Hide Password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="field-error" id="password-error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">
+                            Remember me
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 auth-submit-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Auth Links -->
+            <div class="auth-links text-center mt-4">
+                <p class="mb-2">
+                    <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none">
+                        Forgot your password?
+                    </a>
+                </p>
+                <p class="mb-0">
+                    Don't have an account? 
+                    <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-medium">
+                        Sign up here
+                    </a>
+                </p>
+            </div>
+
+            <!-- Demo Account Info -->
+            <div class="demo-info mt-4">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Demo Account
+                    </h6>
+                    <p class="mb-2">You can use the following demo account to explore the features:</p>
+                    <div class="demo-credentials">
+                        <strong>Email:</strong> demo@example.com<br>
+                        <strong>Password:</strong> Demo@2024#Strong
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-info mt-2" id="fill-demo-btn">
+                        <i class="fas fa-magic me-1"></i>
+                        Fill Demo Credentials
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer text-center mt-4">
+            <p class="text-muted small mb-0">
+                &copy; 2024 Web Analytics. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Utils -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <!-- Auth JS -->
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    
+    <!-- Demo Account Auto-fill -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fillDemoBtn = document.getElementById('fill-demo-btn');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            
+            if (fillDemoBtn && emailInput && passwordInput) {
+                fillDemoBtn.addEventListener('click', function() {
+                    emailInput.value = 'demo@example.com';
+                    passwordInput.value = 'Demo@2024#Strong';
+                    
+                    // Add visual feedback
+                    fillDemoBtn.innerHTML = '<i class="fas fa-check me-1"></i>Filled!';
+                    fillDemoBtn.classList.remove('btn-outline-info');
+                    fillDemoBtn.classList.add('btn-success');
+                    
+                    setTimeout(() => {
+                        fillDemoBtn.innerHTML = '<i class="fas fa-magic me-1"></i>Fill Demo Credentials';
+                        fillDemoBtn.classList.remove('btn-success');
+                        fillDemoBtn.classList.add('btn-outline-info');
+                    }, 2000);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

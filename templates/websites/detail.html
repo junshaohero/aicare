@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+
+{% block title %}{{ website.name }} - 网站设置 - 网站分析工具{% endblock %}
+
+{% block extra_head %}
+<style>
+.settings-nav {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+}
+.settings-nav .nav-link {
+    color: #495057;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    transition: all 0.3s ease;
+}
+.settings-nav .nav-link:hover,
+.settings-nav .nav-link.active {
+    background: #0d6efd;
+    color: white;
+}
+.settings-content {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+.tracking-code {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    position: relative;
+}
+.copy-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+.danger-zone {
+    border: 2px solid #dc3545;
+    border-radius: 10px;
+    padding: 20px;
+    background: #fff5f5;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('websites.list') }}">我的网站</a></li>
+                <li class="breadcrumb-item active">{{ website.name }}</li>
+            </ol>
+        </nav>
+        <h2 class="mb-1">
+            <i class="bi bi-gear"></i> 网站设置
+        </h2>
+        <p class="text-muted mb-0">管理 {{ website.name }} 的配置和设置</p>
+    </div>
+    <div>
+        <a href="{{ url_for('dashboard.overview', website_id=website.id) }}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-graph-up"></i> 查看概览
+        </a>
+        <a href="{{ url_for('analytics.website_analytics', website_id=website.id) }}" class="btn btn-primary">
+            <i class="bi bi-bar-chart"></i> 详细分析
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-lg-3 mb-4">
+        <div class="settings-nav">
+            <h6 class="mb-3">设置选项</h6>
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#basic" data-bs-toggle="tab">
+                    <i class="bi bi-info-circle"></i> 基本信息
+                </a>
+                <a class="nav-link" href="#tracking" data-bs-toggle="tab">
+                    <i class="bi bi-code-slash"></i> 跟踪代码
+                </a>
+                <a class="nav-link" href="#privacy" data-bs-toggle="tab">
+                    <i class="bi bi-shield-check"></i> 隐私设置
+                </a>
+                <a class="nav-link" href="#notifications" data-bs-toggle="tab">
+                    <i class="bi bi-bell"></i> 通知设置
+                </a>
+                <a class="nav-link" href="#advanced" data-bs-toggle="tab">
+                    <i class="bi bi-sliders"></i> 高级设置
+                </a>
+                <a class="nav-link" href="#danger" data-bs-toggle="tab">
+                    <i class="bi bi-exclamation-triangle"></i> 危险操作
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 网站统计卡片 -->
+        <div class="stats-card mt-4">
+            <h6 class="mb-3">
+                <i class="bi bi-graph-up"></i> 网站统计
+            </h6>
+            <div class="row text-center">
+                <div class="col-6 mb-3">
+                    <div class="h4 mb-1">{{ "{:,}".format(website.total_views or 0) }}</div>
+                    <div class="small opacity-75">总浏览量</div>
+                </div>
+                <div class="col-6 mb-3">
+                    <div class="h4 mb-1">{{ "{:,}".format(website.unique_visitors or 0) }}</div>
+                    <div class="small opacity-75">独立访客</div>
+                </div>
+                <div class="col-6">
+                    <div class="h4 mb-1">{{ "%.1f"|format(website.bounce_rate or 0) }}%</div>
+                    <div class="small opacity-75">跳出率</div>
+                </div>
+                <div class="col-6">
+                    <div class="h4 mb-1">{{ format_duration(website.avg_duration or 0) }}</div>
+                    <div class="small opacity-75">平均时长</div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <small class="opacity-75">
+                    <i class="bi bi-calendar"></i> 
+                    创建于 {{ website.created_at.strftime('%Y年%m月%d日') }}
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容区域 -->
+    <div class="col-lg-9">
+        <div class="settings-content">
+            <div class="tab-content">
+                <!-- 基本信息 -->
+                <div class="tab-pane fade show active" id="basic">
+                    <h5 class="mb-4">
+                        <i class="bi bi-info-circle"></i> 基本信息
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('websites.edit', id=website.id) }}" id="basicForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">网站名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ website.name }}" required maxlength="100">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="url" class="form-label">网站URL <span class="text-danger">*</span></label>
+                                <input type="url" class="form-control" id="url" name="url" value="{{ website.url }}" required>
+                                <div class="invalid-feedback" id="urlFeedback"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">网站描述</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" maxlength="500">{{ website.description or '' }}</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="timezone" class="form-label">时区</label>
+                                <select class="form-select" id="timezone" name="timezone">
+                                    <option value="Asia/Shanghai" {{ 'selected' if website.timezone == 'Asia/Shanghai' else '' }}>中国标准时间 (UTC+8)</option>
+                                    <option value="UTC" {{ 'selected' if website.timezone == 'UTC' else '' }}>协调世界时 (UTC)</option>
+                                    <option value="America/New_York" {{ 'selected' if website.timezone == 'America/New_York' else '' }}>美国东部时间 (UTC-5)</option>
+                                    <option value="Europe/London" {{ 'selected' if website.timezone == 'Europe/London' else '' }}>英国时间 (UTC+0)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="currency" class="form-label">货币</label>
+                                <select class="form-select" id="currency" name="currency">
+                                    <option value="CNY" {{ 'selected' if website.currency == 'CNY' else '' }}>人民币 (¥)</option>
+                                    <option value="USD" {{ 'selected' if website.currency == 'USD' else '' }}>美元 ($)</option>
+                                    <option value="EUR" {{ 'selected' if website.currency == 'EUR' else '' }}>欧元 (€)</option>
+                                    <option value="GBP" {{ 'selected' if website.currency == 'GBP' else '' }}>英镑 (£)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {{ 'checked' if website.is_active else '' }}>
+                                <label class="form-check-label" for="is_active">
+                                    启用数据收集
+                                </label>
+                            </div>
+                            <div class="form-text">取消勾选将暂停该网站的数据收集</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 保存更改
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 跟踪代码 -->
+                <div class="tab-pane fade" id="tracking">
+                    <h5 class="mb-4">
+                        <i class="bi bi-code-slash"></i> 跟踪代码
+                    </h5>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>安装说明：</strong>将以下代码复制并粘贴到您网站的 &lt;head&gt; 标签中，建议放在 &lt;/head&gt; 标签之前。
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">跟踪代码</label>
+                        <div class="tracking-code">
+                            <button class="btn btn-sm btn-outline-primary copy-button" onclick="copyTrackingCode()">
+                                <i class="bi bi-clipboard"></i> 复制
+                            </button>
+                            <pre id="trackingCode">&lt;!-- 网站分析工具跟踪代码 --&gt;
+&lt;script&gt;
+(function() {
+    var script = document.createElement('script');
+    script.src = '{{ request.url_root }}api/js/tracker.js?id={{ website.tracking_id }}';
+    script.async = true;
+    document.head.appendChild(script);
+})();
+&lt;/script&gt;
+&lt;!-- 跟踪代码结束 --&gt;</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">跟踪ID</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="{{ website.tracking_id }}" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ website.tracking_id }}')">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">API端点</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="{{ request.url_root }}api/track" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ request.url_root }}api/track')">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button type="button" class="btn btn-outline-warning" onclick="regenerateTrackingCode()">
+                                <i class="bi bi-arrow-clockwise"></i> 重新生成跟踪ID
+                            </button>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('websites.tracking_code', id=website.id) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-download"></i> 下载跟踪代码
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 隐私设置 -->
+                <div class="tab-pane fade" id="privacy">
+                    <h5 class="mb-4">
+                        <i class="bi bi-shield-check"></i> 隐私设置
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('websites.edit', id=website.id) }}" id="privacyForm">
+                        <div class="mb-4">
+                            <h6>数据收集设置</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="collect_ip" name="collect_ip" checked>
+                                <label class="form-check-label" for="collect_ip">
+                                    收集IP地址
+                                </label>
+                                <div class="form-text">用于地理位置分析，IP地址将被匿名化处理</div>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="collect_user_agent" name="collect_user_agent" checked>
+                                <label class="form-check-label" for="collect_user_agent">
+                                    收集用户代理信息
+                                </label>
+                                <div class="form-text">用于浏览器和设备分析</div>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="collect_referrer" name="collect_referrer" checked>
+                                <label class="form-check-label" for="collect_referrer">
+                                    收集来源页面
+                                </label>
+                                <div class="form-text">用于流量来源分析</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>数据保留设置</h6>
+                            <div class="mb-3">
+                                <label for="data_retention" class="form-label">数据保留期限</label>
+                                <select class="form-select" id="data_retention" name="data_retention">
+                                    <option value="30">30天</option>
+                                    <option value="90">90天</option>
+                                    <option value="365" selected>1年</option>
+                                    <option value="730">2年</option>
+                                    <option value="0">永久保留</option>
+                                </select>
+                                <div class="form-text">超过保留期限的数据将被自动删除</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Cookie设置</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="use_cookies" name="use_cookies" checked>
+                                <label class="form-check-label" for="use_cookies">
+                                    使用Cookie跟踪
+                                </label>
+                                <div class="form-text">用于识别回访用户，提高数据准确性</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 保存设置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 通知设置 -->
+                <div class="tab-pane fade" id="notifications">
+                    <h5 class="mb-4">
+                        <i class="bi bi-bell"></i> 通知设置
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('websites.edit', id=website.id) }}" id="notificationForm">
+                        <div class="mb-4">
+                            <h6>邮件通知</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="email_reports" name="email_reports">
+                                <label class="form-check-label" for="email_reports">
+                                    定期报告
+                                </label>
+                                <div class="form-text">每周发送网站分析报告到您的邮箱</div>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="email_alerts" name="email_alerts">
+                                <label class="form-check-label" for="email_alerts">
+                                    异常警报
+                                </label>
+                                <div class="form-text">当网站访问量异常时发送邮件提醒</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>警报阈值</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="traffic_threshold" class="form-label">流量异常阈值</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="traffic_threshold" name="traffic_threshold" value="50" min="0" max="100">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    <div class="form-text">当流量变化超过此百分比时发送警报</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="error_threshold" class="form-label">错误率阈值</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="error_threshold" name="error_threshold" value="5" min="0" max="100">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    <div class="form-text">当错误率超过此百分比时发送警报</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 保存设置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 高级设置 -->
+                <div class="tab-pane fade" id="advanced">
+                    <h5 class="mb-4">
+                        <i class="bi bi-sliders"></i> 高级设置
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('websites.edit', id=website.id) }}" id="advancedForm">
+                        <div class="mb-4">
+                            <h6>数据采样</h6>
+                            <div class="mb-3">
+                                <label for="sampling_rate" class="form-label">采样率</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="sampling_rate" name="sampling_rate" value="100" min="1" max="100">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">降低采样率可以减少数据量，但会影响数据准确性</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>自定义维度</h6>
+                            <div class="mb-3">
+                                <label for="custom_dimensions" class="form-label">自定义维度（JSON格式）</label>
+                                <textarea class="form-control" id="custom_dimensions" name="custom_dimensions" rows="4" placeholder='{"dimension1": "category", "dimension2": "author"}'></textarea>
+                                <div class="form-text">定义自定义维度用于更详细的数据分析</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>API访问</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="api_access" name="api_access">
+                                <label class="form-check-label" for="api_access">
+                                    启用API访问
+                                </label>
+                                <div class="form-text">允许通过API访问网站数据</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 保存设置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 危险操作 -->
+                <div class="tab-pane fade" id="danger">
+                    <h5 class="mb-4 text-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 危险操作
+                    </h5>
+                    
+                    <div class="danger-zone">
+                        <h6 class="text-danger mb-3">数据清理</h6>
+                        <p class="mb-3">以下操作将永久删除数据，请谨慎操作。</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-warning">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-warning">
+                                            <i class="bi bi-trash"></i> 清空统计数据
+                                        </h6>
+                                        <p class="card-text small">删除所有访问记录和统计数据，但保留网站配置。</p>
+                                        <button type="button" class="btn btn-warning btn-sm" onclick="confirmClearData()">
+                                            清空数据
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-danger">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-danger">
+                                            <i class="bi bi-x-circle"></i> 删除网站
+                                        </h6>
+                                        <p class="card-text small">永久删除网站及其所有相关数据，此操作无法撤销。</p>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteWebsite()">
+                                            删除网站
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 确认对话框 -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmButton">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // URL验证
+    const urlInput = document.getElementById('url');
+    if (urlInput) {
+        urlInput.addEventListener('blur', function() {
+            validateUrl(this.value.trim());
+        });
+    }
+});
+
+function validateUrl(url) {
+    const urlInput = document.getElementById('url');
+    const feedback = document.getElementById('urlFeedback');
+    
+    if (!url) return;
+    
+    const urlPattern = /^https?:\/\/.+/;
+    if (!urlPattern.test(url)) {
+        urlInput.classList.add('is-invalid');
+        feedback.textContent = '请输入有效的URL，必须以 http:// 或 https:// 开头';
+        return;
+    }
+    
+    // 检查URL是否已被其他网站使用
+    fetch('/websites/check-url', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            url: url,
+            exclude_id: {{ website.id }}
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.available) {
+            urlInput.classList.remove('is-invalid');
+            urlInput.classList.add('is-valid');
+        } else {
+            urlInput.classList.add('is-invalid');
+            urlInput.classList.remove('is-valid');
+            feedback.textContent = data.message || 'URL已被其他网站使用';
+        }
+    })
+    .catch(error => {
+        console.error('URL验证失败:', error);
+    });
+}
+
+function copyTrackingCode() {
+    const code = document.getElementById('trackingCode').textContent;
+    copyToClipboard(code);
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // 显示成功提示
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed top-0 end-0 m-3';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle"></i> 已复制到剪贴板
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', function() {
+            document.body.removeChild(toast);
+        });
+    }).catch(function(err) {
+        console.error('复制失败:', err);
+        alert('复制失败，请手动复制');
+    });
+}
+
+function regenerateTrackingCode() {
+    if (confirm('重新生成跟踪ID将使旧的跟踪代码失效，您需要更新网站上的跟踪代码。确定要继续吗？')) {
+        fetch(`/websites/{{ website.id }}/regenerate-tracking`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('重新生成失败：' + (data.message || '未知错误'));
+            }
+        })
+        .catch(error => {
+            console.error('重新生成失败:', error);
+            alert('重新生成失败，请稍后重试');
+        });
+    }
+}
+
+function confirmClearData() {
+    document.getElementById('confirmModalTitle').textContent = '确认清空数据';
+    document.getElementById('confirmModalBody').innerHTML = `
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>警告：</strong>此操作将永久删除该网站的所有访问记录和统计数据，但保留网站配置。
+        </div>
+        <p>您确定要清空 <strong>{{ website.name }}</strong> 的所有数据吗？</p>
+    `;
+    
+    const confirmButton = document.getElementById('confirmButton');
+    confirmButton.textContent = '确认清空';
+    confirmButton.onclick = function() {
+        clearWebsiteData();
+    };
+    
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+function confirmDeleteWebsite() {
+    document.getElementById('confirmModalTitle').textContent = '确认删除网站';
+    document.getElementById('confirmModalBody').innerHTML = `
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>危险：</strong>此操作将永久删除网站及其所有相关数据，包括访问记录、统计数据、配置等，且无法恢复。
+        </div>
+        <p>请输入网站名称 <strong>{{ website.name }}</strong> 来确认删除：</p>
+        <input type="text" class="form-control" id="deleteConfirmInput" placeholder="输入网站名称">
+    `;
+    
+    const confirmButton = document.getElementById('confirmButton');
+    confirmButton.textContent = '确认删除';
+    confirmButton.onclick = function() {
+        const input = document.getElementById('deleteConfirmInput');
+        if (input.value === '{{ website.name }}') {
+            deleteWebsite();
+        } else {
+            alert('网站名称不匹配，请重新输入');
+        }
+    };
+    
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+function clearWebsiteData() {
+    fetch(`/websites/{{ website.id }}/clear-data`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('数据已清空');
+            location.reload();
+        } else {
+            alert('清空失败：' + (data.message || '未知错误'));
+        }
+    })
+    .catch(error => {
+        console.error('清空失败:', error);
+        alert('清空失败，请稍后重试');
+    });
+}
+
+function deleteWebsite() {
+    fetch(`/websites/{{ website.id }}/delete`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('网站已删除');
+            window.location.href = '/websites';
+        } else {
+            alert('删除失败：' + (data.message || '未知错误'));
+        }
+    })
+    .catch(error => {
+        console.error('删除失败:', error);
+        alert('删除失败，请稍后重试');
+    });
+}
+</script>
+{% endblock %}

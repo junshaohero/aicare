@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}关于我们 - 网站分析工具{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 页面标题 -->
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-4 fw-bold">关于我们</h1>
+            <p class="lead text-muted">专业的网站分析解决方案提供商</p>
+        </div>
+    </div>
+    
+    <!-- 公司介绍 -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <h2 class="h3 mb-4">我们的使命</h2>
+            <p class="text-muted">我们致力于为企业和个人提供最专业、最易用的网站分析工具，帮助用户深入了解网站访客行为，优化用户体验，提升业务转化率。</p>
+            <p class="text-muted">通过先进的数据分析技术和直观的可视化界面，我们让复杂的数据分析变得简单易懂，让每个人都能成为数据分析专家。</p>
+        </div>
+        <div class="col-lg-6">
+            <div class="text-center">
+                <i class="bi bi-bullseye display-1 text-primary opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 核心价值 -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 text-center mb-5">我们的核心价值</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-shield-check text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">数据安全</h5>
+                    <p class="card-text text-muted">我们采用企业级安全标准，确保您的数据安全和隐私保护。</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-lightning-charge text-success mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">高效便捷</h5>
+                    <p class="card-text text-muted">简单易用的界面设计，让您快速上手，高效完成数据分析工作。</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-people text-info mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">用户至上</h5>
+                    <p class="card-text text-muted">以用户需求为中心，持续优化产品功能和用户体验。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 团队介绍 -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 text-center mb-5">我们的团队</h2>
+        </div>
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center">
+                <p class="text-muted">我们是一支由数据科学家、软件工程师和产品设计师组成的专业团队。我们拥有丰富的数据分析和Web开发经验，致力于为用户提供最优质的产品和服务。</p>
+                <p class="text-muted">我们相信，通过数据驱动的决策，每个企业都能实现更好的发展。</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 联系信息 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center p-5">
+                    <h3 class="mb-4">联系我们</h3>
+                    <p class="text-muted mb-4">如果您有任何问题或建议，欢迎随时与我们联系</p>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-envelope"></i> 联系我们
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+
+{% block title %}添加新网站 - 网站分析工具{% endblock %}
+
+{% block extra_head %}
+<style>
+.add-website-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.form-container {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 40px;
+}
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+.step {
+    display: flex;
+    align-items: center;
+    margin: 0 20px;
+}
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 10px;
+    transition: all 0.3s ease;
+}
+.step.active .step-number {
+    background: #0d6efd;
+    color: white;
+}
+.step.completed .step-number {
+    background: #198754;
+    color: white;
+}
+.step-text {
+    font-weight: 500;
+    color: #6c757d;
+}
+.step.active .step-text {
+    color: #0d6efd;
+}
+.step.completed .step-text {
+    color: #198754;
+}
+.form-step {
+    display: none;
+}
+.form-step.active {
+    display: block;
+}
+.url-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+.tracking-code-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 15px;
+}
+.feature-card {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.feature-card:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 2px 10px rgba(13,110,253,0.1);
+}
+.feature-card.selected {
+    border-color: #0d6efd;
+    background: #f8f9ff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-website-container">
+    <div class="text-center mb-4">
+        <h2 class="mb-2">
+            <i class="bi bi-plus-circle"></i> 添加新网站
+        </h2>
+        <p class="text-muted">开始监控您的网站流量和用户行为</p>
+    </div>
+    
+    <!-- 步骤指示器 -->
+    <div class="step-indicator">
+        <div class="step active" id="step1">
+            <div class="step-number">1</div>
+            <div class="step-text">基本信息</div>
+        </div>
+        <div class="step" id="step2">
+            <div class="step-number">2</div>
+            <div class="step-text">配置选项</div>
+        </div>
+        <div class="step" id="step3">
+            <div class="step-number">3</div>
+            <div class="step-text">安装跟踪</div>
+        </div>
+    </div>
+    
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('websites.add') }}" id="addWebsiteForm">
+            <!-- 第一步：基本信息 -->
+            <div class="form-step active" id="step1-content">
+                <h4 class="mb-4">
+                    <i class="bi bi-info-circle"></i> 网站基本信息
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">网站名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" required maxlength="100" placeholder="我的网站">
+                        <div class="form-text">为您的网站起一个容易识别的名称</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="url" class="form-label">网站URL <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="url" name="url" required placeholder="https://example.com">
+                        <div class="invalid-feedback" id="urlFeedback"></div>
+                        <div class="form-text">请输入完整的网站地址</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">网站描述</label>
+                    <textarea class="form-control" id="description" name="description" rows="3" maxlength="500" placeholder="简要描述您的网站内容和用途"></textarea>
+                    <div class="form-text">可选，帮助您更好地管理多个网站</div>
+                </div>
+                
+                <div class="url-preview" id="urlPreview" style="display: none;">
+                    <h6><i class="bi bi-eye"></i> URL预览</h6>
+                    <div id="urlPreviewContent"></div>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn btn-primary" onclick="nextStep(1)">
+                        下一步 <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第二步：配置选项 -->
+            <div class="form-step" id="step2-content">
+                <h4 class="mb-4">
+                    <i class="bi bi-sliders"></i> 配置选项
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="timezone" class="form-label">时区</label>
+                        <select class="form-select" id="timezone" name="timezone">
+                            <option value="Asia/Shanghai" selected>中国标准时间 (UTC+8)</option>
+                            <option value="UTC">协调世界时 (UTC)</option>
+                            <option value="America/New_York">美国东部时间 (UTC-5)</option>
+                            <option value="Europe/London">英国时间 (UTC+0)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="currency" class="form-label">货币</label>
+                        <select class="form-select" id="currency" name="currency">
+                            <option value="CNY" selected>人民币 (¥)</option>
+                            <option value="USD">美元 ($)</option>
+                            <option value="EUR">欧元 (€)</option>
+                            <option value="GBP">英镑 (£)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6>数据收集设置</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="collect_ip" name="collect_ip" checked>
+                                <label class="form-check-label" for="collect_ip">
+                                    收集IP地址
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="collect_user_agent" name="collect_user_agent" checked>
+                                <label class="form-check-label" for="collect_user_agent">
+                                    收集用户代理
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="collect_referrer" name="collect_referrer" checked>
+                                <label class="form-check-label" for="collect_referrer">
+                                    收集来源页面
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6>功能选择</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-card" onclick="toggleFeature('realtime')">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable_realtime" name="enable_realtime" checked>
+                                    <label class="form-check-label" for="enable_realtime">
+                                        <strong>实时分析</strong>
+                                    </label>
+                                </div>
+                                <div class="text-muted small mt-1">实时监控网站访问情况</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-card" onclick="toggleFeature('heatmap')">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable_heatmap" name="enable_heatmap">
+                                    <label class="form-check-label" for="enable_heatmap">
+                                        <strong>热力图分析</strong>
+                                    </label>
+                                </div>
+                                <div class="text-muted small mt-1">分析用户点击和滚动行为</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-card" onclick="toggleFeature('conversion')">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable_conversion" name="enable_conversion">
+                                    <label class="form-check-label" for="enable_conversion">
+                                        <strong>转化跟踪</strong>
+                                    </label>
+                                </div>
+                                <div class="text-muted small mt-1">跟踪目标完成和转化率</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-card" onclick="toggleFeature('alerts')">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable_alerts" name="enable_alerts">
+                                    <label class="form-check-label" for="enable_alerts">
+                                        <strong>智能警报</strong>
+                                    </label>
+                                </div>
+                                <div class="text-muted small mt-1">异常流量和错误自动提醒</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" onclick="prevStep(2)">
+                        <i class="bi bi-arrow-left"></i> 上一步
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                        下一步 <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 第三步：安装跟踪 -->
+            <div class="form-step" id="step3-content">
+                <h4 class="mb-4">
+                    <i class="bi bi-code-slash"></i> 安装跟踪代码
+                </h4>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>安装说明：</strong>网站创建后，您需要将跟踪代码添加到网站的 &lt;head&gt; 标签中才能开始收集数据。
+                </div>
+                
+                <div class="mb-4">
+                    <h6>跟踪代码预览</h6>
+                    <div class="tracking-code-preview">
+&lt;!-- 网站分析工具跟踪代码 --&gt;
+&lt;script&gt;
+(function() {
+    var script = document.createElement('script');
+    script.src = '{{ request.url_root }}api/js/tracker.js?id=YOUR_TRACKING_ID';
+    script.async = true;
+    document.head.appendChild(script);
+})();
+&lt;/script&gt;
+&lt;!-- 跟踪代码结束 --&gt;
+                    </div>
+                    <div class="form-text mt-2">
+                        <i class="bi bi-lightbulb"></i> 
+                        创建网站后，YOUR_TRACKING_ID 将被替换为实际的跟踪ID
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6>安装步骤</h6>
+                    <ol class="list-group list-group-numbered">
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">创建网站</div>
+                                点击"创建网站"按钮完成网站添加
+                            </div>
+                            <span class="badge bg-primary rounded-pill">1</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">复制跟踪代码</div>
+                                从网站详情页面复制生成的跟踪代码
+                            </div>
+                            <span class="badge bg-primary rounded-pill">2</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">添加到网站</div>
+                                将跟踪代码粘贴到网站的 &lt;head&gt; 标签中
+                            </div>
+                            <span class="badge bg-primary rounded-pill">3</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">验证安装</div>
+                                访问您的网站，检查数据是否正常收集
+                            </div>
+                            <span class="badge bg-primary rounded-pill">4</span>
+                        </li>
+                    </ol>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="agree_terms" name="agree_terms" required>
+                        <label class="form-check-label" for="agree_terms">
+                            我已阅读并同意 <a href="#" target="_blank">服务条款</a> 和 <a href="#" target="_blank">隐私政策</a>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" onclick="prevStep(3)">
+                        <i class="bi bi-arrow-left"></i> 上一步
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                        <i class="bi bi-check-circle"></i> 创建网站
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- 帮助信息 -->
+    <div class="text-center mt-4">
+        <p class="text-muted">
+            <i class="bi bi-question-circle"></i> 
+            需要帮助？查看我们的 <a href="#">安装指南</a> 或 <a href="#">联系支持</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentStep = 1;
+const totalSteps = 3;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // URL验证
+    const urlInput = document.getElementById('url');
+    urlInput.addEventListener('input', function() {
+        updateUrlPreview(this.value.trim());
+    });
+    
+    urlInput.addEventListener('blur', function() {
+        validateUrl(this.value.trim());
+    });
+    
+    // 表单验证
+    const form = document.getElementById('addWebsiteForm');
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+        }
+    });
+});
+
+function nextStep(step) {
+    if (validateCurrentStep(step)) {
+        currentStep = step + 1;
+        updateStepDisplay();
+    }
+}
+
+function prevStep(step) {
+    currentStep = step - 1;
+    updateStepDisplay();
+}
+
+function updateStepDisplay() {
+    // 更新步骤指示器
+    for (let i = 1; i <= totalSteps; i++) {
+        const stepElement = document.getElementById(`step${i}`);
+        const contentElement = document.getElementById(`step${i}-content`);
+        
+        stepElement.classList.remove('active', 'completed');
+        contentElement.classList.remove('active');
+        
+        if (i < currentStep) {
+            stepElement.classList.add('completed');
+        } else if (i === currentStep) {
+            stepElement.classList.add('active');
+            contentElement.classList.add('active');
+        }
+    }
+}
+
+function validateCurrentStep(step) {
+    switch (step) {
+        case 1:
+            return validateStep1();
+        case 2:
+            return validateStep2();
+        case 3:
+            return validateStep3();
+        default:
+            return true;
+    }
+}
+
+function validateStep1() {
+    const name = document.getElementById('name').value.trim();
+    const url = document.getElementById('url').value.trim();
+    
+    if (!name) {
+        alert('请输入网站名称');
+        document.getElementById('name').focus();
+        return false;
+    }
+    
+    if (!url) {
+        alert('请输入网站URL');
+        document.getElementById('url').focus();
+        return false;
+    }
+    
+    const urlPattern = /^https?:\/\/.+/;
+    if (!urlPattern.test(url)) {
+        alert('请输入有效的URL，必须以 http:// 或 https:// 开头');
+        document.getElementById('url').focus();
+        return false;
+    }
+    
+    return true;
+}
+
+function validateStep2() {
+    // 第二步没有必填项，直接通过
+    return true;
+}
+
+function validateStep3() {
+    const agreeTerms = document.getElementById('agree_terms').checked;
+    
+    if (!agreeTerms) {
+        alert('请阅读并同意服务条款和隐私政策');
+        return false;
+    }
+    
+    return true;
+}
+
+function validateForm() {
+    return validateStep1() && validateStep2() && validateStep3();
+}
+
+function updateUrlPreview(url) {
+    const preview = document.getElementById('urlPreview');
+    const content = document.getElementById('urlPreviewContent');
+    
+    if (url && url.match(/^https?:\/\/.+/)) {
+        try {
+            const urlObj = new URL(url);
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>协议:</strong> ${urlObj.protocol}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>域名:</strong> ${urlObj.hostname}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>路径:</strong> ${urlObj.pathname || '/'}
+                    </div>
+                </div>
+            `;
+            preview.style.display = 'block';
+        } catch (e) {
+            preview.style.display = 'none';
+        }
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function validateUrl(url) {
+    const urlInput = document.getElementById('url');
+    const feedback = document.getElementById('urlFeedback');
+    
+    if (!url) return;
+    
+    const urlPattern = /^https?:\/\/.+/;
+    if (!urlPattern.test(url)) {
+        urlInput.classList.add('is-invalid');
+        feedback.textContent = '请输入有效的URL，必须以 http:// 或 https:// 开头';
+        return;
+    }
+    
+    // 检查URL是否已被使用
+    fetch('/websites/check-url', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: url })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.available) {
+            urlInput.classList.remove('is-invalid');
+            urlInput.classList.add('is-valid');
+        } else {
+            urlInput.classList.add('is-invalid');
+            urlInput.classList.remove('is-valid');
+            feedback.textContent = data.message || 'URL已被其他网站使用';
+        }
+    })
+    .catch(error => {
+        console.error('URL验证失败:', error);
+    });
+}
+
+function toggleFeature(feature) {
+    const checkbox = document.getElementById(`enable_${feature}`);
+    const card = checkbox.closest('.feature-card');
+    
+    checkbox.checked = !checkbox.checked;
+    
+    if (checkbox.checked) {
+        card.classList.add('selected');
+    } else {
+        card.classList.remove('selected');
+    }
+}
+
+// 初始化选中的功能卡片
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.feature-card input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        const card = checkbox.closest('.feature-card');
+        if (checkbox.checked) {
+            card.classList.add('selected');
+        }
+    });
+});
+</script>
+{% endblock %}

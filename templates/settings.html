@@ -1,0 +1,659 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - WebAnalytics{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+.settings-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.settings-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.settings-header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 300;
+}
+
+.settings-header p {
+    margin: 10px 0 0 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+.settings-nav {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.settings-nav .nav-tabs {
+    border: none;
+    background: #f8f9fa;
+}
+
+.settings-nav .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 15px 25px;
+    transition: all 0.3s ease;
+}
+
+.settings-nav .nav-link:hover {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.settings-nav .nav-link.active {
+    background: white;
+    color: #007bff;
+    border-bottom: 3px solid #007bff;
+}
+
+.settings-content {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+}
+
+.setting-section {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.setting-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.setting-section h3 {
+    color: #495057;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.setting-section p {
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-check {
+    margin-bottom: 15px;
+}
+
+.form-check-input {
+    margin-top: 0.3rem;
+}
+
+.form-check-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.alert {
+    border: none;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #856404;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card h4 {
+    color: #495057;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #007bff;
+    margin-bottom: 5px;
+}
+
+.stat-card .stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.loading-spinner {
+    display: none;
+    text-align: center;
+    padding: 40px;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+@media (max-width: 768px) {
+    .settings-container {
+        padding: 10px;
+    }
+    
+    .settings-header {
+        padding: 20px;
+    }
+    
+    .settings-header h1 {
+        font-size: 2rem;
+    }
+    
+    .settings-content {
+        padding: 20px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <!-- 页面头部 -->
+    <div class="settings-header">
+        <h1><i class="fas fa-cog"></i> 系统设置</h1>
+        <p>管理您的网站分析工具配置和偏好设置</p>
+    </div>
+    
+    <!-- 消息提示 -->
+    <div id="message-container"></div>
+    
+    <!-- 设置导航 -->
+    <div class="settings-nav">
+        <ul class="nav nav-tabs" id="settingsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">
+                    <i class="fas fa-sliders-h"></i> 常规设置
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button" role="tab">
+                    <i class="fas fa-user"></i> 账户设置
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications" type="button" role="tab">
+                    <i class="fas fa-bell"></i> 通知设置
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="privacy-tab" data-bs-toggle="tab" data-bs-target="#privacy" type="button" role="tab">
+                    <i class="fas fa-shield-alt"></i> 隐私设置
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
+                    <i class="fas fa-server"></i> 系统信息
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- 设置内容 -->
+    <div class="settings-content">
+        <div class="tab-content" id="settingsTabContent">
+            <!-- 常规设置 -->
+            <div class="tab-pane fade show active" id="general" role="tabpanel">
+                <div class="setting-section">
+                    <h3>界面设置</h3>
+                    <p>自定义您的界面外观和行为</p>
+                    
+                    <form id="general-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">语言</label>
+                                    <select class="form-control" id="language">
+                                        <option value="zh-CN">简体中文</option>
+                                        <option value="en-US">English</option>
+                                        <option value="ja-JP">日本語</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">时区</label>
+                                    <select class="form-control" id="timezone">
+                                        <option value="Asia/Shanghai">Asia/Shanghai (UTC+8)</option>
+                                        <option value="America/New_York">America/New_York (UTC-5)</option>
+                                        <option value="Europe/London">Europe/London (UTC+0)</option>
+                                        <option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">日期格式</label>
+                                    <select class="form-control" id="date-format">
+                                        <option value="YYYY-MM-DD">2024-01-15</option>
+                                        <option value="MM/DD/YYYY">01/15/2024</option>
+                                        <option value="DD/MM/YYYY">15/01/2024</option>
+                                        <option value="DD-MM-YYYY">15-01-2024</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">时间格式</label>
+                                    <select class="form-control" id="time-format">
+                                        <option value="24">24小时制 (14:30)</option>
+                                        <option value="12">12小时制 (2:30 PM)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dark-mode">
+                            <label class="form-check-label" for="dark-mode">
+                                启用深色模式
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auto-refresh">
+                            <label class="form-check-label" for="auto-refresh">
+                                自动刷新数据
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存设置
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 账户设置 -->
+            <div class="tab-pane fade" id="account" role="tabpanel">
+                <div class="setting-section">
+                    <h3>个人信息</h3>
+                    <p>管理您的账户信息和安全设置</p>
+                    
+                    <form id="account-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" id="username" value="{{ current_user.username }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">邮箱地址</label>
+                                    <input type="email" class="form-control" id="email" value="{{ current_user.email }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">显示名称</label>
+                                    <input type="text" class="form-control" id="display-name" placeholder="输入显示名称">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">公司/组织</label>
+                                    <input type="text" class="form-control" id="company" placeholder="输入公司或组织名称">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 更新信息
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="setting-section">
+                    <h3>密码安全</h3>
+                    <p>更改您的登录密码</p>
+                    
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label class="form-label">当前密码</label>
+                            <input type="password" class="form-control" id="current-password" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">新密码</label>
+                                    <input type="password" class="form-control" id="new-password" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">确认新密码</label>
+                                    <input type="password" class="form-control" id="confirm-password" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-key"></i> 更改密码
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 通知设置 -->
+            <div class="tab-pane fade" id="notifications" role="tabpanel">
+                <div class="setting-section">
+                    <h3>邮件通知</h3>
+                    <p>选择您希望接收的邮件通知类型</p>
+                    
+                    <form id="notifications-form">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="email-reports">
+                            <label class="form-check-label" for="email-reports">
+                                定期报告邮件
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="email-alerts">
+                            <label class="form-check-label" for="email-alerts">
+                                异常流量警报
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="email-updates">
+                            <label class="form-check-label" for="email-updates">
+                                系统更新通知
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="email-marketing">
+                            <label class="form-check-label" for="email-marketing">
+                                产品推广邮件
+                            </label>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="form-label">报告频率</label>
+                            <select class="form-control" id="report-frequency">
+                                <option value="daily">每日</option>
+                                <option value="weekly">每周</option>
+                                <option value="monthly">每月</option>
+                                <option value="never">从不</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存设置
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 隐私设置 -->
+            <div class="tab-pane fade" id="privacy" role="tabpanel">
+                <div class="setting-section">
+                    <h3>数据隐私</h3>
+                    <p>控制您的数据收集和使用偏好</p>
+                    
+                    <form id="privacy-form">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="anonymize-ips">
+                            <label class="form-check-label" for="anonymize-ips">
+                                匿名化IP地址
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="respect-dnt">
+                            <label class="form-check-label" for="respect-dnt">
+                                尊重Do Not Track设置
+                            </label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="gdpr-compliance">
+                            <label class="form-check-label" for="gdpr-compliance">
+                                启用GDPR合规模式
+                            </label>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="form-label">数据保留期限</label>
+                            <select class="form-control" id="data-retention">
+                                <option value="30">30天</option>
+                                <option value="90">90天</option>
+                                <option value="365">1年</option>
+                                <option value="730">2年</option>
+                                <option value="forever">永久保留</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存设置
+                        </button>
+                        
+                        <button type="button" class="btn btn-danger ms-2" id="delete-data-btn">
+                            <i class="fas fa-trash"></i> 删除所有数据
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 系统信息 -->
+            <div class="tab-pane fade" id="system" role="tabpanel">
+                <div class="setting-section">
+                    <h3>系统状态</h3>
+                    <p>查看系统运行状态和统计信息</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>总网站数</h4>
+                            <div class="stat-value" id="total-websites">-</div>
+                            <div class="stat-label">已添加网站</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>总页面浏览量</h4>
+                            <div class="stat-value" id="total-pageviews">-</div>
+                            <div class="stat-label">历史总计</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>数据库大小</h4>
+                            <div class="stat-value" id="database-size">-</div>
+                            <div class="stat-label">存储空间</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>系统运行时间</h4>
+                            <div class="stat-value" id="uptime">-</div>
+                            <div class="stat-label">持续运行</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>版本信息</h4>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>应用版本</td>
+                                    <td id="app-version">1.0.0</td>
+                                </tr>
+                                <tr>
+                                    <td>Python版本</td>
+                                    <td id="python-version">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Flask版本</td>
+                                    <td id="flask-version">-</td>
+                                </tr>
+                                <tr>
+                                    <td>数据库版本</td>
+                                    <td id="db-version">-</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>系统操作</h4>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-secondary" id="clear-cache-btn">
+                                    <i class="fas fa-broom"></i> 清理缓存
+                                </button>
+                                <button class="btn btn-secondary" id="backup-data-btn">
+                                    <i class="fas fa-download"></i> 备份数据
+                                </button>
+                                <button class="btn btn-secondary" id="check-updates-btn">
+                                    <i class="fas fa-sync"></i> 检查更新
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载状态 -->
+    <div class="loading-spinner" id="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">加载中...</span>
+        </div>
+        <p class="mt-3">正在处理您的请求...</p>
+    </div>
+</div>
+
+<!-- 确认删除数据模态框 -->
+<div class="modal fade" id="deleteDataModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除数据</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>警告：</strong>此操作将永久删除所有分析数据，包括页面浏览量、事件、报告等。此操作不可撤销！
+                </div>
+                <p>请输入 <strong>DELETE</strong> 来确认删除：</p>
+                <input type="text" class="form-control" id="delete-confirmation" placeholder="输入 DELETE">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-btn" disabled>
+                    <i class="fas fa-trash"></i> 确认删除
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

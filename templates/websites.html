@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Website Management - Web Analytics{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- 页面头部 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Website Management</h1>
+            <p class="text-muted mb-0">Manage your websites and tracking codes</p>
+        </div>
+        <div>
+            <button type="button" class="btn btn-outline-secondary me-2" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-primary" id="add-website-btn">
+                <i class="fas fa-plus"></i> Add Website
+            </button>
+        </div>
+    </div>
+    
+    <!-- 消息提示区域 -->
+    <div id="message-container"></div>
+    
+    <!-- 搜索和筛选 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="search-input" placeholder="Search websites...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-end align-items-center">
+                        <label class="form-label me-2 mb-0">Show:</label>
+                        <select class="form-select" id="page-size-selector" style="width: auto;">
+                            <!-- 选项将通过JavaScript动态生成 -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 网站列表 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-globe me-2"></i>Your Websites
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <!-- 加载状态 -->
+            <div class="loading-placeholder text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Loading websites...</p>
+            </div>
+            
+            <!-- 网站表格 -->
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="websites-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="sortable" data-column="name">
+                                Website
+                                <i class="fas fa-sort ms-1"></i>
+                            </th>
+                            <th>Description</th>
+                            <th class="sortable" data-column="is_active">
+                                Status
+                                <i class="fas fa-sort ms-1"></i>
+                            </th>
+                            <th class="sortable" data-column="created_at">
+                                Created
+                                <i class="fas fa-sort ms-1"></i>
+                            </th>
+                            <th class="sortable" data-column="last_data_received">
+                                Last Data
+                                <i class="fas fa-sort ms-1"></i>
+                            </th>
+                            <th width="200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 空状态 -->
+            <div class="empty-state text-center py-5" style="display: none;">
+                <div class="mb-3">
+                    <i class="fas fa-globe fa-3x text-muted"></i>
+                </div>
+                <h5 class="text-muted">No websites found</h5>
+                <p class="text-muted mb-4">Get started by adding your first website to track.</p>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('add-website-btn').click()">
+                    <i class="fas fa-plus"></i> Add Your First Website
+                </button>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="card-footer">
+            <div class="pagination-container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="pagination-info text-muted">
+                        <!-- 分页信息将通过JavaScript动态生成 -->
+                    </div>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <!-- 分页按钮将通过JavaScript动态生成 -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑网站模态框 -->
+<div class="modal fade" id="website-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Website</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="website-form">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="website-name" class="form-label">Website Name *</label>
+                        <input type="text" class="form-control" id="website-name" name="name" required>
+                        <div class="invalid-feedback"></div>
+                        <div class="form-text">A friendly name for your website</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website-domain" class="form-label">Domain *</label>
+                        <input type="text" class="form-control" id="website-domain" name="domain" placeholder="example.com" required>
+                        <div class="invalid-feedback"></div>
+                        <div class="form-text">Your website's domain name (without http://)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="website-description" name="description" rows="3" placeholder="Optional description for this website"></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="website-active" name="is_active" checked>
+                            <label class="form-check-label" for="website-active">
+                                Active
+                            </label>
+                            <div class="form-text">Enable tracking for this website</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Website</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="delete-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="text-warning me-3">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Are you sure you want to delete this website?</h6>
+                        <p class="mb-0 text-muted">Website: <strong id="delete-website-name"></strong></p>
+                    </div>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All analytics data for this website will be permanently deleted.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 跟踪代码模态框 -->
+<div class="modal fade" id="tracking-code-modal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-code me-2"></i>Tracking Code
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <h6>Website: <span id="tracking-website-name" class="text-primary"></span></h6>
+                    <p class="text-muted mb-0">Copy and paste this code into the &lt;head&gt; section of your website.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Tracking Code:</label>
+                    <div class="position-relative">
+                        <pre class="bg-light p-3 rounded" style="max-height: 300px; overflow-y: auto;"><code id="tracking-code"></code></pre>
+                        <button type="button" class="btn btn-sm btn-outline-primary position-absolute top-0 end-0 m-2" id="copy-tracking-code-btn">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Tip:</strong> Place this code as high as possible in the &lt;head&gt; section for best tracking accuracy.
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Installation Steps:</h6>
+                        <ol class="small">
+                            <li>Copy the tracking code above</li>
+                            <li>Open your website's HTML files</li>
+                            <li>Paste the code in the &lt;head&gt; section</li>
+                            <li>Save and upload your files</li>
+                            <li>Visit your website to test tracking</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>What gets tracked:</h6>
+                        <ul class="small">
+                            <li>Page views and unique visitors</li>
+                            <li>Referrer and traffic sources</li>
+                            <li>Device and browser information</li>
+                            <li>Geographic location</li>
+                            <li>User interactions and events</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="copy-tracking-code-btn-footer">
+                    <i class="fas fa-copy"></i> Copy Code
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/websites.js') }}"></script>
+<script>
+// 复制按钮事件绑定
+document.addEventListener('DOMContentLoaded', function() {
+    const copyBtnFooter = document.getElementById('copy-tracking-code-btn-footer');
+    if (copyBtnFooter) {
+        copyBtnFooter.addEventListener('click', function() {
+            const copyBtn = document.getElementById('copy-tracking-code-btn');
+            if (copyBtn) {
+                copyBtn.click();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

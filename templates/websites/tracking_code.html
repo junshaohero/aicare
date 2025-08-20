@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}跟踪代码 - {{ website.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h3>跟踪代码 - {{ website.name }}</h3>
+                </div>
+                <div class="card-body">
+                    <p class="mb-4">将以下代码添加到您网站的 &lt;head&gt; 标签中，以开始跟踪访问者数据。</p>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">跟踪代码：</label>
+                        <pre class="bg-light p-3 border rounded"><code>&lt;!-- Analytics Tracking Code --&gt;
+&lt;script&gt;
+(function() {
+    var trackingCode = '{{ website.tracking_code }}';
+    var apiEndpoint = '{{ url_for("api.track", _external=True) }}';
+    
+    // 发送页面浏览数据
+    function trackPageView() {
+        var data = {
+            tracking_code: trackingCode,
+            page_url: window.location.href,
+            page_title: document.title,
+            referrer: document.referrer,
+            user_agent: navigator.userAgent,
+            timestamp: new Date().toISOString()
+        };
+        
+        fetch(apiEndpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+    }
+    
+    // 页面加载时跟踪
+    if (document.readyState === 'complete') {
+        trackPageView();
+    } else {
+        window.addEventListener('load', trackPageView);
+    }
+})();
+&lt;/script&gt;</code></pre>
+                        <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard()">复制代码</button>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h5>安装说明：</h5>
+                        <ol>
+                            <li>复制上面的跟踪代码</li>
+                            <li>将代码粘贴到您网站每个页面的 &lt;head&gt; 标签中</li>
+                            <li>或者，如果您使用CMS系统，将代码添加到网站的头部模板中</li>
+                            <li>保存更改并刷新您的网站</li>
+                            <li>访问您的网站以验证跟踪是否正常工作</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <form method="POST" action="{{ url_for('websites.regenerate_code', id=website.id) }}" 
+                              onsubmit="return confirm('确定要重新生成跟踪代码吗？旧代码将失效。');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-warning">重新生成跟踪代码</button>
+                        </form>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{{ url_for('websites.detail', id=website.id) }}" class="btn btn-secondary">返回网站详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    var codeElement = document.querySelector('pre code');
+    var textArea = document.createElement('textarea');
+    textArea.value = codeElement.textContent;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textArea);
+    alert('跟踪代码已复制到剪贴板！');
+}
+</script>
+{% endblock %}

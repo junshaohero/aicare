@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Web Analytics</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/auth.css') }}" rel="stylesheet">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Logo and Title -->
+            <div class="auth-header text-center mb-4">
+                <div class="auth-logo mb-3">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h1 class="auth-title">Web Analytics</h1>
+                <p class="auth-subtitle text-muted">Create your account</p>
+            </div>
+
+            <!-- Messages -->
+            <div id="messages-container"></div>
+
+            <!-- Registration Form -->
+            <form id="register-form" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               placeholder="Enter your name" required autocomplete="name"
+                               minlength="2" maxlength="50">
+                    </div>
+                    <div class="field-error" id="name-error"></div>
+                    <small class="form-text text-muted">
+                        3-50 characters, letters, numbers, and underscores only
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="Enter your email" required autocomplete="email">
+                    </div>
+                    <div class="field-error" id="email-error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Create a password" required autocomplete="new-password"
+                               minlength="8">
+                        <button type="button" class="btn btn-outline-secondary password-toggle" 
+                                data-target="password" title="Show/Hide Password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="field-error" id="password-error"></div>
+                    
+                    <!-- Password Strength Indicator -->
+                    <div class="password-strength mt-2" id="password-strength" style="display: none;">
+                        <div class="progress" style="height: 4px;">
+                            <div class="progress-bar" id="strength-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="strength-text" id="strength-text"></small>
+                    </div>
+                    
+                    <!-- Password Requirements -->
+                    <div class="password-requirements mt-2" id="password-requirements" style="display: none;">
+                        <small class="text-muted d-block mb-1">Password must contain:</small>
+                        <ul class="list-unstyled small">
+                            <li id="req-length">
+                                <i class="fas fa-times text-danger me-1"></i>
+                                At least 8 characters
+                            </li>
+                            <li id="req-uppercase">
+                                <i class="fas fa-times text-danger me-1"></i>
+                                One uppercase letter
+                            </li>
+                            <li id="req-lowercase">
+                                <i class="fas fa-times text-danger me-1"></i>
+                                One lowercase letter
+                            </li>
+                            <li id="req-number">
+                                <i class="fas fa-times text-danger me-1"></i>
+                                One number
+                            </li>
+                            <li id="req-special">
+                                <i class="fas fa-times text-danger me-1"></i>
+                                One special character
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirm-password" class="form-label">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" class="form-control" id="confirm-password" name="confirm_password" 
+                               placeholder="Confirm your password" required autocomplete="new-password">
+                        <button type="button" class="btn btn-outline-secondary password-toggle" 
+                                data-target="confirm-password" title="Show/Hide Password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="field-error" id="confirm-password-error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I agree to the 
+                            <a href="#" class="text-decoration-none">Terms of Service</a> 
+                            and 
+                            <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <div class="field-error" id="terms-error"></div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="newsletter" name="newsletter">
+                        <label class="form-check-label" for="newsletter">
+                            Subscribe to our newsletter for updates and tips
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 auth-submit-btn">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Create Account
+                </button>
+            </form>
+
+            <!-- Auth Links -->
+            <div class="auth-links text-center mt-4">
+                <p class="mb-0">
+                    Already have an account? 
+                    <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-medium">
+                        Sign in here
+                    </a>
+                </p>
+            </div>
+
+            <!-- Features Preview -->
+            <div class="features-preview mt-4">
+                <div class="alert alert-light">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-star me-2 text-warning"></i>
+                        What you'll get:
+                    </h6>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Real-time website analytics
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Detailed visitor insights
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Custom reports and exports
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Multiple website tracking
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer text-center mt-4">
+            <p class="text-muted small mb-0">
+                &copy; 2024 Web Analytics. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Utils -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <!-- Auth JS -->
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

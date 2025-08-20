@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Web Analytics{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- 页面头部 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Reports</h1>
+            <p class="text-muted mb-0">Generate and download comprehensive analytics reports</p>
+        </div>
+        <div>
+            <button type="button" class="btn btn-outline-secondary me-2" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-primary" id="generate-report-btn">
+                <i class="fas fa-plus"></i> Generate Report
+            </button>
+        </div>
+    </div>
+    
+    <!-- 消息提示区域 -->
+    <div id="message-container"></div>
+    
+    <!-- 报告生成器 -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-cog me-2"></i>Report Generator
+            </h5>
+        </div>
+        <div class="card-body">
+            <form id="report-form">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label for="report-website" class="form-label">Website</label>
+                        <select class="form-select" id="report-website" name="website_id" required>
+                            <!-- 选项将通过JavaScript动态生成 -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="report-type" class="form-label">Report Type</label>
+                        <select class="form-select" id="report-type" name="report_type" required>
+                            <option value="summary">Summary Report</option>
+                            <option value="detailed">Detailed Analytics</option>
+                            <option value="traffic">Traffic Analysis</option>
+                            <option value="geographic">Geographic Report</option>
+                            <option value="device">Device & Browser Report</option>
+                            <option value="custom">Custom Report</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="report-date-range" class="form-label">Date Range</label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="report-start-date" name="start_date" required>
+                            <span class="input-group-text">to</span>
+                            <input type="date" class="form-control" id="report-end-date" name="end_date" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-file-alt"></i> Generate
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 自定义报告选项 -->
+                <div id="custom-report-options" class="mt-3" style="display: none;">
+                    <div class="border rounded p-3 bg-light">
+                        <h6 class="mb-3">Custom Report Options</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Include Metrics:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="metric-pageviews" name="metrics" value="pageviews" checked>
+                                    <label class="form-check-label" for="metric-pageviews">Page Views</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="metric-visitors" name="metrics" value="visitors" checked>
+                                    <label class="form-check-label" for="metric-visitors">Unique Visitors</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="metric-sessions" name="metrics" value="sessions">
+                                    <label class="form-check-label" for="metric-sessions">Sessions</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="metric-bounce" name="metrics" value="bounce_rate">
+                                    <label class="form-check-label" for="metric-bounce">Bounce Rate</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Include Dimensions:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dimension-pages" name="dimensions" value="pages" checked>
+                                    <label class="form-check-label" for="dimension-pages">Top Pages</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dimension-referrers" name="dimensions" value="referrers">
+                                    <label class="form-check-label" for="dimension-referrers">Referrers</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dimension-countries" name="dimensions" value="countries">
+                                    <label class="form-check-label" for="dimension-countries">Countries</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dimension-devices" name="dimensions" value="devices">
+                                    <label class="form-check-label" for="dimension-devices">Devices & Browsers</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 报告历史 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-history me-2"></i>Report History
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <!-- 加载状态 -->
+            <div class="loading-placeholder text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Loading reports...</p>
+            </div>
+            
+            <!-- 报告表格 -->
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="reports-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Report Name</th>
+                            <th>Website</th>
+                            <th>Type</th>
+                            <th>Date Range</th>
+                            <th>Generated</th>
+                            <th>Status</th>
+                            <th width="150">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 空状态 -->
+            <div class="empty-state text-center py-5" style="display: none;">
+                <div class="mb-3">
+                    <i class="fas fa-file-alt fa-3x text-muted"></i>
+                </div>
+                <h5 class="text-muted">No reports generated yet</h5>
+                <p class="text-muted mb-4">Generate your first report to see analytics insights.</p>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('generate-report-btn').click()">
+                    <i class="fas fa-plus"></i> Generate Your First Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 报告预览模态框 -->
+<div class="modal fade" id="report-preview-modal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-eye me-2"></i>Report Preview
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="mb-0" id="preview-report-title">Report Title</h6>
+                        <small class="text-muted" id="preview-report-info">Report information</small>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-primary me-2" id="download-pdf-btn">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success" id="download-excel-btn">
+                            <i class="fas fa-file-excel"></i> Download Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 报告内容 -->
+                <div id="report-content" class="border rounded p-3" style="max-height: 600px; overflow-y: auto;">
+                    <!-- 报告内容将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="download-report-btn">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 删除报告确认模态框 -->
+<div class="modal fade" id="delete-report-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="text-warning me-3">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Are you sure you want to delete this report?</h6>
+                        <p class="mb-0 text-muted">Report: <strong id="delete-report-name"></strong></p>
+                    </div>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This action cannot be undone. The report file will be permanently deleted.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-report-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// 报告类型变化处理
+document.addEventListener('DOMContentLoaded', function() {
+    const reportTypeSelect = document.getElementById('report-type');
+    const customOptions = document.getElementById('custom-report-options');
+    
+    if (reportTypeSelect && customOptions) {
+        reportTypeSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customOptions.style.display = 'block';
+            } else {
+                customOptions.style.display = 'none';
+            }
+        });
+    }
+    
+    // 设置默认日期范围（最近30天）
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 30);
+    
+    const startDateInput = document.getElementById('report-start-date');
+    const endDateInput = document.getElementById('report-end-date');
+    
+    if (startDateInput && endDateInput) {
+        startDateInput.value = startDate.toISOString().split('T')[0];
+        endDateInput.value = endDate.toISOString().split('T')[0];
+    }
+});
+</script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

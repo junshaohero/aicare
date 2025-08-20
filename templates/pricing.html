@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}价格方案 - 网站分析工具{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- 页面标题 -->
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-4 fw-bold">价格方案</h1>
+            <p class="lead text-muted">选择适合您的方案，开始数据分析之旅</p>
+        </div>
+    </div>
+    
+    <!-- 价格卡片 -->
+    <div class="row justify-content-center">
+        <!-- 免费版 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-light text-center py-4">
+                    <h4 class="card-title">免费版</h4>
+                    <div class="display-4 fw-bold text-primary">¥0</div>
+                    <small class="text-muted">永久免费</small>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            最多1个网站
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            每月10,000次页面浏览
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            基础数据分析
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            7天数据保留
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            邮件支持
+                        </li>
+                        <li class="mb-2 text-muted">
+                            <i class="bi bi-x-circle me-2"></i>
+                            高级报告
+                        </li>
+                        <li class="mb-2 text-muted">
+                            <i class="bi bi-x-circle me-2"></i>
+                            API访问
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-transparent text-center p-4">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-lg w-100">
+                            开始使用
+                        </a>
+                    {% else %}
+                        <button class="btn btn-outline-primary btn-lg w-100" disabled>
+                            当前方案
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 专业版 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-primary shadow">
+                <div class="card-header bg-primary text-white text-center py-4 position-relative">
+                    <span class="badge bg-warning text-dark position-absolute top-0 start-50 translate-middle px-3 py-2">
+                        推荐
+                    </span>
+                    <h4 class="card-title mt-3">专业版</h4>
+                    <div class="display-4 fw-bold">¥99</div>
+                    <small>每月</small>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            最多10个网站
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            每月100万次页面浏览
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            高级数据分析
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            1年数据保留
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            优先邮件支持
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            高级报告和导出
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            基础API访问
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-transparent text-center p-4">
+                    <button class="btn btn-primary btn-lg w-100">
+                        选择专业版
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 企业版 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-dark text-white text-center py-4">
+                    <h4 class="card-title">企业版</h4>
+                    <div class="display-4 fw-bold">¥299</div>
+                    <small>每月</small>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            无限网站
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            无限页面浏览
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            企业级数据分析
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            永久数据保留
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            24/7电话支持
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            完整API访问
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            专属客户经理
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-transparent text-center p-4">
+                    <button class="btn btn-dark btn-lg w-100">
+                        联系销售
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 常见问题 -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="h3 text-center mb-5">常见问题</h2>
+        </div>
+        <div class="col-lg-8 mx-auto">
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq1">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+                            可以随时升级或降级方案吗？
+                        </button>
+                    </h2>
+                    <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            是的，您可以随时升级或降级您的方案。升级立即生效，降级将在下个计费周期生效。
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq2">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+                            数据保留期是什么意思？
+                        </button>
+                    </h2>
+                    <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            数据保留期是指我们为您保存历史数据的时间长度。超过保留期的数据将被自动删除。
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq3">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+                            支持哪些支付方式？
+                        </button>
+                    </h2>
+                    <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            我们支持信用卡、借记卡、支付宝、微信支付等多种支付方式。企业用户还可以选择银行转账。
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="faq4">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse4">
+                            有免费试用期吗？
+                        </button>
+                    </h2>
+                    <div id="collapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            专业版和企业版都提供14天免费试用期，无需信用卡，试用期结束后可以选择继续付费或降级到免费版。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 行动号召 -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center p-5">
+                    <h3 class="mb-4">还有疑问？</h3>
+                    <p class="text-muted mb-4">我们的销售团队随时为您解答</p>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-envelope"></i> 联系我们
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}分析 - {{ website.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>{{ website.name }} - 数据分析</h2>
+            <hr>
+            
+            <!-- 时间范围选择 -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <select class="form-select" id="dateRange">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近90天</option>
+                        <option value="365">最近一年</option>
+                    </select>
+                </div>
+                <div class="col-md-9 text-end">
+                    <button class="btn btn-primary" onclick="refreshData()">刷新数据</button>
+                    <a href="{{ url_for('websites.detail', id=website.id) }}" class="btn btn-secondary">返回详情</a>
+                </div>
+            </div>
+            
+            <!-- 统计卡片 -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">总浏览量</h6>
+                            <h3 class="card-title" id="totalViews">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">独立访客</h6>
+                            <h3 class="card-title" id="uniqueVisitors">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">跳出率</h6>
+                            <h3 class="card-title" id="bounceRate">-</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">平均会话时长</h6>
+                            <h3 class="card-title" id="avgDuration">-</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图表区域 -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>访问趋势</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>热门页面</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="topPages"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let trendChart = null;
+
+function loadStats() {
+    fetch('{{ url_for("websites.api_stats", id=website.id) }}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('totalViews').textContent = data.total_views.toLocaleString();
+            document.getElementById('uniqueVisitors').textContent = data.unique_visitors.toLocaleString();
+            document.getElementById('bounceRate').textContent = data.bounce_rate.toFixed(1) + '%';
+            document.getElementById('avgDuration').textContent = formatDuration(data.avg_session_duration);
+        })
+        .catch(error => console.error('Error loading stats:', error));
+}
+
+function formatDuration(seconds) {
+    if (seconds < 60) return Math.round(seconds) + '秒';
+    if (seconds < 3600) return Math.round(seconds / 60) + '分钟';
+    return (seconds / 3600).toFixed(1) + '小时';
+}
+
+function refreshData() {
+    loadStats();
+    // 这里可以添加加载图表数据的逻辑
+}
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadStats();
+    
+    // 初始化趋势图表
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: '页面浏览量',
+                data: [],
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
